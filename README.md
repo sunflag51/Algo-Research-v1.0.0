@@ -1,9 +1,9 @@
-# アルゴリズム株取引研究 v1.0.0
+# アルゴリズム株取引研究 v1.0.1
 
 初心者のための独立した学習アプリ。従来の Darvas BOX / BOX & RS のファイルは変更しません。実際の注文、証券口座接続、AIによる予測、取引主体の識別は行いません。
 
 ## iPhoneで使う（GitHub → Streamlit Community Cloud）
-1. ZIPを解凍します。新しいGitHubリポジトリ（例 algo-lab）を作成し、解凍したファイルをリポジトリの直下にアップロードします。main.py、engine.py、requirements.txt の3つは必須です。旧アプリのリポジトリに上書きしないでください。.streamlit/config.toml は任意の見た目設定です。
+1. ZIPを解凍します。新しいGitHubリポジトリ（例 algo-lab）を作成し、解凍したファイルをリポジトリの直下にアップロードします。main.py、engine.py、price_data.py、requirements.txt の4つは必須です。旧アプリのリポジトリに上書きしないでください。.streamlit/config.toml は任意の見た目設定です。
 2. GitHubの Commit changes を押します。
 3. https://share.streamlit.io/ でログインし、Create app を選び、新しいリポジトリ・mainブランチ・main.py を指定してデプロイします。画面名は変更されることがあります。Python 3.11または3.12を推奨します。
 4. 発行されたURLをiPhoneのSafariで開きます。ZIP自体はiPhoneで直接実行するものではありません。
@@ -11,8 +11,8 @@
 PCでローカル実行するなら、解凍したフォルダで `python -m pip install -r requirements.txt`、続いて `python -m streamlit run main.py` を実行します。
 
 ## 最初の使い方
-- 初回は架空の練習データが自動表示されます。実際の株価ではありません。
-- 「実際の株価を取得」を選んで DIS（ディズニー）や META、7203.T（トヨタ）を入力し、基準日を選び「分析する」を押します。外部データが取れない場合は練習用か日足CSVを使用してください。
+- 初回は「実際の株価を取得」が選択されています。銘柄・基準日を指定して「分析する」を押すまでデータは表示されません。
+- 「実際の株価を取得」を選んで DIS（ディズニー）や META、7203.T（トヨタ）を入力し、基準日を選び「分析する」を押します。日本株は7203のように数字のみでも.Tを補います。外部データが取れない場合は取得診断の表示を確認してください。架空データへ自動切替しません。日足CSVも選べます。
 - ②では3方式から1つを選び、グラフの▲（買い条件）、▼（売り条件）、黒の記号（翌日の仮想約定）を確認します。日付を選ぶと判定理由が表示されます。陽線赤・陰線緑。
 - ③では大口注文を12区間に分ける実験を行います。急落・急騰を切り替え、分割方法の違いを観察できます。
 - ④では相談用の文章をコピーするか、全結果ZIPを保存してChatGPTへ添付してください。
@@ -30,8 +30,15 @@ CMF20 と20日符号付き出来高比（OBV20という独自の名称）は補�
 TWAP型：均等な株数を割り当てる。VWAP型：架空の事前出来高分布（始めと終わりが多い）で配分し、当日の未来の出来高は配分に使用しない。POV型：直前区間の出来高×参加率を次の区間に注文する教育用近似。実際のPOVは逐次の市場出来高に追随する。市場VWAPは区間代表価格による近似。すべて架空の価格で、全量約定仮定、コスト・市場インパクトなし。実際のHFT・マーケットメイキング・裁定取引はこの版に含まない。完了率の異なる注文の平均価格をそのまま優劣比較しない。
 
 ## ファイル
-main.py（起動）、engine.py（計算）、requirements.txt（依存）、test_engine.py（テスト）、TEST_RESULTS.txt（実測テスト結果）、README.md、sample_daily.csv（架空データ）。
+main.py（起動）、engine.py（計算）、price_data.py（株価取得・診断）、requirements.txt（依存）、test_engine.py（計算テスト）、test_price_data.py（取得処理の模擬テスト）、TEST_RESULTS.txt（実測テスト結果）、README.md、sample_daily.csv（架空データ）。
 
 参考：SEC Staff Report on Algorithmic Trading in U.S. Capital Markets (2020) https://www.sec.gov/about/reports-publications/algo_trading_report_2020 、CFA Institute Trade Strategy and Execution https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution 。これらの公開概念に着想を得た教育用の独自ルールであり、機関投資家の実装を再現するものではない。
 
-テストはローカル計算のみ。Streamlitとyfinanceは作成環境に未導入のため、クラウド画面と外部取得は未検証です。
+## v1.0.1 株価取得の改善と確認手順
+- 個別履歴取得（修復あり）→個別履歴取得（修復なし）→一括取得（修復あり）の順で最大3経路を試します。すべてYahoo Financeの調整日足で、独立した提供元への切替ではありません。取得制限を検知したら残りの経路は実行しません。
+- 修復なしで成功した場合は注意表示。価格・出来高の欠損、不整合、重複、61本未満、40%超の急変は従来同様に拒否します。2段の価格列は指定銘柄を明示して抽出し、取得期間外の足は除外します。
+- 指定日・取得上限・実際の最終日・本数・取得経路・yfinance版を表示します。最終日が取得上限より4暦日超古ければ注意表示（休場を完全には判定できません）。現地当日足は引き続き除外します。
+- エラー時の診断をコピーして相談できます。再実行は「分析する」を押します。429等の取得制限時は繰り返さず、時間をおくかCSVを利用してください。
+- 旧アプリと同じリポジトリに更新する場合は、少なくとも main.py、price_data.py、engine.py、requirements.txt をリポジトリ直下に置き、起動ファイルをmain.pyにして再起動してください。別のBOX & RSリポジトリに上書きしないでください。
+- 既存の研究ルール（engine.py）は一切変更していません。ローカル検証は `python -m unittest discover -v`。
+- 既存12件＋模擬取得13件のテストを実施。Streamlitとyfinanceは作成環境に未導入のため、クラウド画面と実際の外部取得は未検証です。Yahoo Finance側の制限を解消したことを保証しません。

@@ -8,28 +8,21 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 from engine import *
+from price_data import normalize_ticker, date_range, fetch_daily, PriceFetchError
 
-st.set_page_config(page_title='アルゴリズム株取引研究 v1.0.0',layout='wide')
-st.title('アルゴリズム株取引研究 v1.0.0')
+st.set_page_config(page_title='アルゴリズム株取引研究 v1.0.1',layout='wide')
+st.title('アルゴリズム株取引研究 v1.0.1')
 st.caption('学習専用・注文送信なし。実際の投資家の注文やアルゴリズムを特定するものではありません。')
 
 def layout(fig):
     fig.update_layout(template='plotly_white',font=dict(color='black'),paper_bgcolor='white',plot_bgcolor='white',margin=dict(l=10,r=10,t=35,b=15),legend=dict(orientation='h'),height=560,hovermode='x unified')
     return fig
 
-@st.cache_data(ttl=1800,show_spinner=False)
-def fetch(ticker,start,end):
-    import yfinance as yf
-    raw=yf.download(ticker,start=start,end=end,interval='1d',auto_adjust=True,progress=False,threads=False,repair=True)
-    if raw.empty: raise ValueError('価格を取得できませんでした')
-    if isinstance(raw.columns,pd.MultiIndex): raw.columns=raw.columns.get_level_values(0)
-    return clean_daily(raw)
-
 st.subheader('① 株価を選ぶ・分析する')
 with st.form('settings'):
-    mode=st.radio('データ',['練習用（架空の株価）','実際の株価を取得','日足CSVを読み込む'])
+    mode=st.radio('データ',['実際の株価を取得','日足CSVを読み込む','練習用（架空の株価）'])
     ticker=st.text_input('銘柄コード（米国 DIS・META、日本 7203.T など）','DIS')
-    asof=st.date_input('基準日（実データ用）',date.today()-timedelta(days=1))
+    asof=st.date_input('基準日（実データ用）',datetime.now(ZoneInfo('Asia/Tokyo')).date()-timedelta(days=1))
     file=st.file_uploader('日足CSV（Date,Open,High,Low,Close,Volume）',type=['csv'])
     with st.expander('詳細設定（初めは変更不要）'):
         fast=st.number_input('短期平均線',5,25,10); slow=st.number_input('長期平均線',26,60,30)
@@ -38,20 +31,18 @@ with st.form('settings'):
         fee=st.number_input('片道手数料 bp（10bp=0.1%）',0,100,10)
         slip=st.number_input('片道スリッページ bp',0,100,5)
     submit=st.form_submit_button('分析する',type='primary',use_container_width=True)
-if submit or 'lab' not in st.session_state:
+st.caption('実データは「分析する」を押して取得。失敗時に架空データへ自動切替しません。')
+if submit:
     try:
-        if mode.startswith('練習') or not submit:
+        diagnostics=None
+        if mode.startswith('練習'):
             d=clean_daily(demo_daily()); label='架空の練習データ'
         elif mode.startswith('実際'):
-            t=ticker.strip().upper()
-            if not t: raise ValueError('銘柄コードを入力してください')
-            # 取引所現地の当日足を安全側で除外。対応は米国・日本の株式を想定。
-            tz='Asia/Tokyo' if t.endswith('.T') else 'America/New_York'
-            latest=datetime.now(ZoneInfo(tz)).date()-timedelta(days=1)
-            end=min(asof,latest)
-            with st.spinner('日足を取得中'):
-                d=fetch(t,str(end-timedelta(days=550)),str(end+timedelta(days=1)))
-            label=f'{t} / Yahoo Finance 調整日足・独立照合なし / 指定日 {asof}・実際の最終足 {d.index[-1].date()}'
+            t=normalize_ticker(ticker)
+            start,end=date_range(t,asof)
+            with st.spinner('確定日足を取得・検査中'):
+                d,diagnostics=fetch_daily(t,start,end)
+            label=f'{t} / Yahoo Finance 調整日足・独立照合なし / 指定日 {asof}・取得上限 {end}・実際の最終足 {d.index[-1].date()}'
         else:
             if file is None: raise ValueError('CSVを選択してください')
             raw=pd.read_csv(file); d=clean_daily(raw); d=clean_daily(d.loc[:pd.Timestamp(asof)])
@@ -60,11 +51,29 @@ if submit or 'lab' not in st.session_state:
         results={}
         for rule in RULES:
             sig=decisions(a,rule,rv); bt=backtest(a,sig,10000,fee,slip); results[rule]=pd.concat([sig,bt],axis=1)
-        st.session_state.lab=(a,results,label,dict(fast=fast,slow=slow,window=window,rvol=rv,fee_bps=fee,slip_bps=slip))
+        st.session_state.lab101=(a,results,label,dict(fast=fast,slow=slow,window=window,rvol=rv,fee_bps=fee,slip_bps=slip),diagnostics)
     except Exception as exc:
-        st.session_state.pop('lab',None); st.error(f'分析不可：{exc}'); st.stop()
-a,results,label,settings=st.session_state.lab
+        st.session_state.pop('lab101',None)
+        st.error(f'分析不可：{exc}')
+        if isinstance(exc,PriceFetchError) and exc.attempts:
+            st.write('**取得診断（コピーして相談できます）**')
+            st.code('\n'.join(exc.attempts),language=None)
+        st.caption('再取得は「分析する」を押してください。取得制限時は連続実行を避けてください。CSVの場合も確定日足61本以上が必要です。')
+        st.stop()
+if 'lab101' not in st.session_state:
+    st.info('銘柄コードと基準日を指定して「分析する」を押してください。')
+    st.stop()
+a,results,label,settings,diagnostics=st.session_state.lab101
 st.info(label)
+if diagnostics:
+    st.success(f"実際の株価を取得：{len(a)}本 ｜ {diagnostics['method']}")
+    if not diagnostics['repair']:
+        st.warning('修復なしの取得経路を使用。分割等のデータ品質を別途確認してください。')
+    if diagnostics['lag_days'] > 4:
+        st.warning(f"取得上限より最終日足が{diagnostics['lag_days']}暦日前です。休場・取引停止・取得漏れ等を確認してください。最新とは断定できません。")
+    with st.expander('株価取得の詳細・診断'):
+        st.write(f"yfinance: {diagnostics['version']} ｜ 期間: {diagnostics['start']} ～ {diagnostics['cutoff']}")
+        st.code('\n'.join(diagnostics['attempts']),language=None)
 st.caption('最終日: '+str(a.index[-1].date())+' ｜終値で条件を判定し、翌営業日の始値で仮想売買。最終日シグナルは未執行です。')
 t1,t2,t3=st.tabs(['② 売買判断を見る','③ 大口注文の仕組み','④ 相談・保存'])
 with t1:
@@ -112,7 +121,8 @@ with t2:
     st.caption('区間の代表価格で全量約定すると仮定。板・スプレッド・注文遅延・市場への影響なし。POV型は直前区間の近似なので当区間の参加率を保証しません。未執行株は残したまま比較し、完了率が違う平均価格を単純に優劣判定しません。')
 with t3:
     st.write('分析結果と理由をChatGPTに相談できます。右上のコピー、またはZIPを添付してください。')
-    report='【アルゴリズム研究 v1.0.0】\n'+label+'\n設定 '+str(settings)+'\n'
+    report='【アルゴリズム研究 v1.0.1】\n'+label+'\n設定 '+str(settings)+'\n'
+    if diagnostics: report+='取得診断 '+str(diagnostics)+'\n'
     for k,b in results.items():
         report+='\n'+k+'\n'+pd.concat([a[['Close','RVOL','CMF20','OBV20']],b[['signal','reason','execution','equity']]],axis=1).tail(5).round(4).to_csv()
     report+='\n【合成注文実験】'+sc+'\n'+es.round(4).to_csv(index=False)+'\n実際の取引主体は特定不可。研究用。'
