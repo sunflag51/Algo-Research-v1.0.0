@@ -47,6 +47,17 @@ class TestPriceData(unittest.TestCase):
     def test_repair_fallback(self):
         yf,h,dl=self.fake([ValueError('repair failed'),self.d]); _,meta=fetch_daily('SPY',self.start,self.end,yf)
         self.assertFalse(meta['repair']); self.assertEqual(len(meta['attempts']),2); dl.assert_not_called()
+    def test_missing_scipy_fallback(self):
+        yf,h,dl=self.fake([ModuleNotFoundError("No module named 'scipy'"),self.d])
+        result,meta=fetch_daily('SPY',self.start,self.end,yf)
+        self.assertFalse(meta['repair']); self.assertEqual(len(result),220)
+        self.assertIn('依存ライブラリ不足',meta['attempts'][0]); self.assertIn('scipy',meta['attempts'][0]); dl.assert_not_called()
+    def test_repair_requirements(self):
+        from pathlib import Path
+        req=Path(__file__).with_name('requirements.txt').read_text()
+        self.assertIn('yfinance[repair]',req)
+        self.assertTrue(any(line.startswith('scipy>=') for line in req.splitlines()))
+        self.assertTrue(any(line.startswith('scikit-learn>=') for line in req.splitlines()))
     def test_download_fallback(self):
         yf,h,dl=self.fake([pd.DataFrame(),ValueError('bad')],[self.d]); _,meta=fetch_daily('SPY',self.start,self.end,yf)
         self.assertEqual(meta['method'],'一括取得・修復あり'); self.assertEqual(dl.call_count,1)

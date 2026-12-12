@@ -10,8 +10,8 @@ import streamlit as st
 from engine import *
 from price_data import normalize_ticker, date_range, fetch_daily, PriceFetchError
 
-st.set_page_config(page_title='アルゴリズム株取引研究 v1.0.1',layout='wide')
-st.title('アルゴリズム株取引研究 v1.0.1')
+st.set_page_config(page_title='アルゴリズム株取引研究 v1.0.2',layout='wide')
+st.title('アルゴリズム株取引研究 v1.0.2')
 st.caption('学習専用・注文送信なし。実際の投資家の注文やアルゴリズムを特定するものではありません。')
 
 def layout(fig):
@@ -51,24 +51,26 @@ if submit:
         results={}
         for rule in RULES:
             sig=decisions(a,rule,rv); bt=backtest(a,sig,10000,fee,slip); results[rule]=pd.concat([sig,bt],axis=1)
-        st.session_state.lab101=(a,results,label,dict(fast=fast,slow=slow,window=window,rvol=rv,fee_bps=fee,slip_bps=slip),diagnostics)
+        st.session_state.lab102=(a,results,label,dict(fast=fast,slow=slow,window=window,rvol=rv,fee_bps=fee,slip_bps=slip),diagnostics)
     except Exception as exc:
-        st.session_state.pop('lab101',None)
+        st.session_state.pop('lab102',None)
         st.error(f'分析不可：{exc}')
         if isinstance(exc,PriceFetchError) and exc.attempts:
             st.write('**取得診断（コピーして相談できます）**')
             st.code('\n'.join(exc.attempts),language=None)
         st.caption('再取得は「分析する」を押してください。取得制限時は連続実行を避けてください。CSVの場合も確定日足61本以上が必要です。')
         st.stop()
-if 'lab101' not in st.session_state:
+if 'lab102' not in st.session_state:
     st.info('銘柄コードと基準日を指定して「分析する」を押してください。')
     st.stop()
-a,results,label,settings,diagnostics=st.session_state.lab101
+a,results,label,settings,diagnostics=st.session_state.lab102
 st.info(label)
 if diagnostics:
     st.success(f"実際の株価を取得：{len(a)}本 ｜ {diagnostics['method']}")
     if not diagnostics['repair']:
         st.warning('修復なしの取得経路を使用。分割等のデータ品質を別途確認してください。')
+        if any('依存ライブラリ不足' in attempt for attempt in diagnostics['attempts']):
+            st.error('価格修復用ライブラリが不足しています。GitHubのrequirements.txtをv1.0.2に更新し、Streamlitを再起動してください。')
     if diagnostics['lag_days'] > 4:
         st.warning(f"取得上限より最終日足が{diagnostics['lag_days']}暦日前です。休場・取引停止・取得漏れ等を確認してください。最新とは断定できません。")
     with st.expander('株価取得の詳細・診断'):
@@ -121,7 +123,7 @@ with t2:
     st.caption('区間の代表価格で全量約定すると仮定。板・スプレッド・注文遅延・市場への影響なし。POV型は直前区間の近似なので当区間の参加率を保証しません。未執行株は残したまま比較し、完了率が違う平均価格を単純に優劣判定しません。')
 with t3:
     st.write('分析結果と理由をChatGPTに相談できます。右上のコピー、またはZIPを添付してください。')
-    report='【アルゴリズム研究 v1.0.1】\n'+label+'\n設定 '+str(settings)+'\n'
+    report='【アルゴリズム研究 v1.0.2】\n'+label+'\n設定 '+str(settings)+'\n'
     if diagnostics: report+='取得診断 '+str(diagnostics)+'\n'
     for k,b in results.items():
         report+='\n'+k+'\n'+pd.concat([a[['Close','RVOL','CMF20','OBV20']],b[['signal','reason','execution','equity']]],axis=1).tail(5).round(4).to_csv()

@@ -16,19 +16,21 @@ test_filter_future (test_price_data.TestPriceData.test_filter_future) ... ok
 test_flat (test_price_data.TestPriceData.test_flat) ... ok
 test_lag (test_price_data.TestPriceData.test_lag) ... ok
 test_local_dates (test_price_data.TestPriceData.test_local_dates) ... ok
+test_missing_scipy_fallback (test_price_data.TestPriceData.test_missing_scipy_fallback) ... ok
 test_multi_column_orders (test_price_data.TestPriceData.test_multi_column_orders) ... ok
 test_primary (test_price_data.TestPriceData.test_primary) ... ok
 test_quality (test_price_data.TestPriceData.test_quality) ... ok
 test_rate_limit (test_price_data.TestPriceData.test_rate_limit) ... ok
 test_repair_fallback (test_price_data.TestPriceData.test_repair_fallback) ... ok
+test_repair_requirements (test_price_data.TestPriceData.test_repair_requirements) ... ok
 test_symbol (test_price_data.TestPriceData.test_symbol) ... ok
 test_wrong_ticker (test_price_data.TestPriceData.test_wrong_ticker) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 0.279s
+Ran 27 tests in 0.252s
 
 OK
 
 Python syntax check: PASS
 engine.py unchanged: PASS
-Live Yahoo Finance and Streamlit UI: NOT TESTED (dependencies unavailable)
+Live Yahoo Finance, Streamlit deployment and dependency installation: NOT TESTED

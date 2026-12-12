@@ -62,6 +62,8 @@ def prepare_daily(raw, ticker, start, cutoff):
 def classify_error(exc):
     msg = str(exc).replace('\n', ' ')[:350]
     s = (type(exc).__name__ + ' ' + msg).lower()
+    if isinstance(exc, ImportError):
+        return '依存ライブラリ不足', msg
     if any(x in s for x in ['ratelimit', 'rate limit', 'too many requests', '429']):
         return '取得制限', msg
     if any(x in s for x in ['timeout', 'timed out', 'connection', 'curl', 'dns', 'ssl', 'network']):

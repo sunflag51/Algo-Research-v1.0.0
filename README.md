@@ -1,4 +1,4 @@
-# アルゴリズム株取引研究 v1.0.1
+# アルゴリズム株取引研究 v1.0.2
 
 初心者のための独立した学習アプリ。従来の Darvas BOX / BOX & RS のファイルは変更しません。実際の注文、証券口座接続、AIによる予測、取引主体の識別は行いません。
 
@@ -42,3 +42,10 @@ main.py（起動）、engine.py（計算）、price_data.py（株価取得・診
 - 旧アプリと同じリポジトリに更新する場合は、少なくとも main.py、price_data.py、engine.py、requirements.txt をリポジトリ直下に置き、起動ファイルをmain.pyにして再起動してください。別のBOX & RSリポジトリに上書きしないでください。
 - 既存の研究ルール（engine.py）は一切変更していません。ローカル検証は `python -m unittest discover -v`。
 - 既存12件＋模擬取得13件のテストを実施。Streamlitとyfinanceは作成環境に未導入のため、クラウド画面と実際の外部取得は未検証です。Yahoo Finance側の制限を解消したことを保証しません。
+
+## v1.0.2 価格修復ライブラリ不足の修正
+- v1.0.1の診断で `No module named 'scipy'` が報告されたため、requirements.txtに `yfinance[repair]`、SciPy、scikit-learnを明記しました。公式の修復用追加依存関係に対応します。
+- 既存の実価格取得経路、修復なしへの代替、品質検査、分析計算は維持。依存ライブラリのImportErrorは日本語で区別します。
+- GitHubのAlgo Research用リポジトリに全ファイル（特にrequirements.txt、main.py、price_data.py）を上書きし、Commit changes。Streamlitの再デプロイ後、v1.0.2の画面でDISを再取得し「個別取得・修復あり：成功」となるか確認してください。表示されない場合は管理画面からReboot app、必要なら依存関係のインストールログを確認してください。
+- 27件のローカルテスト（模擬取得を含む）を実施。外部Yahoo Finance接続、Streamlit Cloudでのライブラリインストールおよび実画面は未検証です。
+- 参考： https://github.com/ranaroussi/yfinance/blob/main/pyproject.toml 、https://github.com/ranaroussi/yfinance/blob/main/doc/source/advanced/price_repair.rst
