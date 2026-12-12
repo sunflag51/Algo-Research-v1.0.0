@@ -1,0 +1,17 @@
+test_bad_high (test_engine.TestLab.test_bad_high) ... ok
+test_cost (test_engine.TestLab.test_cost) ... ok
+test_demo (test_engine.TestLab.test_demo) ... ok
+test_duplicate (test_engine.TestLab.test_duplicate) ... ok
+test_execution_sizes (test_engine.TestLab.test_execution_sizes) ... ok
+test_high_excludes_today (test_engine.TestLab.test_high_excludes_today) ... ok
+test_missing (test_engine.TestLab.test_missing) ... ok
+test_next_open (test_engine.TestLab.test_next_open) ... ok
+test_pov_previous (test_engine.TestLab.test_pov_previous) ... ok
+test_prefix (test_engine.TestLab.test_prefix) ... ok
+test_volume_excludes_today (test_engine.TestLab.test_volume_excludes_today) ... ok
+test_vwap_preplanned (test_engine.TestLab.test_vwap_preplanned) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.306s
+
+OK
