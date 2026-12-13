@@ -36,7 +36,7 @@ def show(a,label,settings):
         st.write(f"売り：{r['売り日']} ／ {r['売り理由']}（判定 {r['売り判定日']}）")
         st.write(f"費用込みの確定損益：{r['損益%']:+.2f}% ／ 保有 {r['保有営業日数']}営業日間隔")
     st.caption('過去の仮想取引です。終値判定→翌営業日始値執行。株価の独立照合なし。未決済の最終売却費用、税、現金金利、市場インパクトなし。CMF・OBV・週足・BOXは既存アルゴリズムの売買条件に追加していません。')
-    report='【アルゴリズム中心 学習相談 v1.2.0】\n'+label+'\n設定 '+str(settings)+'\n比較 '+experiment+'\n共通開始日 '+str(begin.date())+'\n'+summary.round(4).to_csv(index=False)+'\n選択方式 '+chosen+'\n直近完了取引（最大5件）\n'+t.tail(5).round(4).to_csv(index=False)+'\n研究用。基本の売買ルールを変えず、なぜ買い・売りになったか、買い持ちとの差を初心者向けに説明。'
+    report='【アルゴリズム中心 学習相談 v1.3.0】\n'+label+'\n設定 '+str(settings)+'\n比較 '+experiment+'\n共通開始日 '+str(begin.date())+'\n'+summary.round(4).to_csv(index=False)+'\n選択方式 '+chosen+'\n直近完了取引（最大5件）\n'+t.tail(5).round(4).to_csv(index=False)+'\n研究用。基本の売買ルールを変えず、なぜ買い・売りになったか、買い持ちとの差を初心者向けに説明。'
     st.subheader('④ 相談用コピー（ここだけ送ればOK）')
     st.code(report,language=None)
     st.download_button('アルゴリズム相談テキスト保存',report,file_name='algo_focus_consult.txt',key='focus_download')

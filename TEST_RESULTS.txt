@@ -10,6 +10,10 @@ test_pov_previous (test_engine.TestLab.test_pov_previous) ... ok
 test_prefix (test_engine.TestLab.test_prefix) ... ok
 test_volume_excludes_today (test_engine.TestLab.test_volume_excludes_today) ... ok
 test_vwap_preplanned (test_engine.TestLab.test_vwap_preplanned) ... ok
+test_baseline_exact (test_exit_lab.ExitTests.test_baseline_exact) ... ok
+test_prefix_no_lookahead (test_exit_lab.ExitTests.test_prefix_no_lookahead) ... ok
+test_rules_and_execution (test_exit_lab.ExitTests.test_rules_and_execution) ... ok
+test_stop_uses_execution_open (test_exit_lab.ExitTests.test_stop_uses_execution_open) ... ok
 test_baseline_matches_old (test_focus.FocusTests.test_baseline_matches_old) ... ok
 test_metrics (test_focus.FocusTests.test_metrics) ... ok
 test_no_trades_and_flat (test_focus.FocusTests.test_no_trades_and_flat) ... ok
@@ -29,26 +33,6 @@ test_stage_filter (test_study.StudyTests.test_stage_filter) ... ok
 test_stage_prior_week (test_study.StudyTests.test_stage_prior_week) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.851s
+Ran 33 tests in 1.501s
 
 OK
-algo_lab_results 2.zip rows 1256 start 2022-01-25 end 2026-12-11
-        方式   期間損益%   最大下落%  完了取引数  PF（確定金額）  カルマー  シャープ（無リスク0%）
-    トレンド追随  50.332 -25.276     36     1.694 0.345         0.583
-      高値突破  24.786 -25.729      8     1.965 0.180         0.416
-      平均回帰  26.070 -22.194     22     2.020 0.219         0.466
-同じ開始日の買い持ち 182.274 -25.740      0       NaN 0.921         1.050
-algo_lab_results 3.zip rows 1256 start 2022-01-25 end 2026-12-11
-        方式   期間損益%   最大下落%  完了取引数  PF（確定金額）   カルマー  シャープ（無リスク0%）
-    トレンド追随  71.144 -31.656     29     1.562  0.368         0.700
-      高値突破   1.785 -23.826      9     0.762  0.015         0.089
-      平均回帰 -12.606 -39.141     25     0.814 -0.070        -0.061
-同じ開始日の買い持ち   0.252 -49.268      0       NaN  0.001         0.149
-algo_lab_results.zip rows 1256 start 2022-01-25 end 2026-12-11
-        方式  期間損益%   最大下落%  完了取引数  PF（確定金額）  カルマー  シャープ（無リスク0%）
-    トレンド追随 32.571 -11.985     37     1.803 0.496         0.629
-      高値突破  2.970  -6.207      3     1.528 0.097         0.153
-      平均回帰 36.645 -10.042     26     3.371 0.658         0.590
-同じ開始日の買い持ち 73.258 -22.095      0       NaN 0.540         0.731
-
-Syntax check: PASS. Streamlit not installed in this validation environment; browser/iPhone and external live fetch not tested.

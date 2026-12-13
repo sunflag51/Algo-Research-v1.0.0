@@ -11,9 +11,10 @@ from engine import *
 from price_data import normalize_ticker, cutoff_date, acquire
 from study import THEMES, features, event_study, fair_comparison
 from focus_ui import show as show_focus
+from exit_ui import show_exit
 
-st.set_page_config(page_title='アルゴリズム株取引研究 v1.2.0',layout='wide')
-st.title('アルゴリズム株取引研究 v1.2.0')
+st.set_page_config(page_title='アルゴリズム株取引研究 v1.3.0',layout='wide')
+st.title('アルゴリズム株取引研究 v1.3.0')
 st.caption('学習専用・注文送信なし。実際の投資家の注文やアルゴリズムを特定するものではありません。')
 
 def layout(fig):
@@ -71,7 +72,7 @@ if diagnostic:
     if diagnostic["lag_days"]: st.warning(f"取得上限と最終足の差：{diagnostic['lag_days']}暦日（休日を含む。欠損営業日は未照合）")
     with st.expander("取得診断の詳細"): st.json(diagnostic)
 st.caption('最終日: '+str(a.index[-1].date())+' ｜終値で条件を判定し、翌営業日の始値で仮想売買。最終日シグナルは未執行です。')
-tf,t1,t2,t0,t3=st.tabs(['② アルゴリズムの勉強（最初はここ）','③ 売買判断・チャート','④ 大口注文の仕組み','⑤ 指標の補助研究','⑥ 相談・保存'])
+tf,t1,t2,t0,t3,tx=st.tabs(['② アルゴリズムの勉強（最初はここ）','③ 売買判断・チャート','④ 大口注文の仕組み','⑤ 指標の補助研究','⑥ 相談・保存','⑦ 売り条件比較（NEW）'])
 with tf:
     focus_report,focus_summary,focus_logs,focus_equity=show_focus(a,label,settings)
 with t0:
@@ -125,7 +126,7 @@ with t0:
     if begin is not None:
         st.write('共通の仮想執行開始日：'+str(begin.date())); st.dataframe(fair.round(2),hide_index=True,use_container_width=True)
         st.caption('既存ルールの目標保有状態を引き継ぎ、共通開始日の始値から全方式を資金10,000で評価。片道費用込み。未決済は終値時価。過去の全期間比較であり将来の優位性は未証明。')
-    study_report=('【学習相談 v1.2.0】\n'+label+'\n設定 '+str(settings)+'\n取得診断 '+str(diagnostic)+'\n今日の観察 '+str(active)+'\nテーマ '+theme+f' / {h}営業日 / {threshold}% / {stage}\n'+summary.round(3).to_csv(index=False)+'\n成功・失敗例（各最大5件）\n'+examples.groupby('結果',sort=False).tail(5).round(3).to_csv(index=False)+'\n同じ開始日の成績\n'+fair.round(3).to_csv(index=False)+'\n研究用・将来の判断ではない')
+    study_report=('【学習相談 v1.3.0】\n'+label+'\n設定 '+str(settings)+'\n取得診断 '+str(diagnostic)+'\n今日の観察 '+str(active)+'\nテーマ '+theme+f' / {h}営業日 / {threshold}% / {stage}\n'+summary.round(3).to_csv(index=False)+'\n成功・失敗例（各最大5件）\n'+examples.groupby('結果',sort=False).tail(5).round(3).to_csv(index=False)+'\n同じ開始日の成績\n'+fair.round(3).to_csv(index=False)+'\n研究用・将来の判断ではない')
     summary_study=summary.copy()
     st.write('相談用コピー（コード欄右上）'); st.code(study_report,language=None)
     st.download_button('学習相談テキスト保存',study_report,file_name='study_consult.txt')
@@ -174,7 +175,7 @@ with t2:
     st.caption('区間の代表価格で全量約定すると仮定。板・スプレッド・注文遅延・市場への影響なし。POV型は直前区間の近似なので当区間の参加率を保証しません。未執行株は残したまま比較し、完了率が違う平均価格を単純に優劣判定しません。')
 with t3:
     st.write('分析結果と理由をChatGPTに相談できます。右上のコピー、またはZIPを添付してください。')
-    report='【アルゴリズム研究 v1.2.0】\n'+label+'\n設定 '+str(settings)+'\n取得診断 '+str(diagnostic)+'\n'
+    report='【アルゴリズム研究 v1.3.0】\n'+label+'\n設定 '+str(settings)+'\n取得診断 '+str(diagnostic)+'\n'
     for k,b in results.items():
         report+='\n'+k+'\n'+pd.concat([a[['Close','RVOL','CMF20','OBV20']],b[['signal','reason','execution','equity']]],axis=1).tail(5).round(4).to_csv()
     report+='\n【合成注文実験】'+sc+'\n'+es.round(4).to_csv(index=False)+'\n実際の取引主体は特定不可。研究用。'
@@ -189,4 +190,7 @@ with t3:
         f.writestr('学習相談.txt',study_report); f.writestr('学習集計.csv',summary_study.to_csv(index=False).encode('utf-8-sig')); f.writestr('学習事例.csv',examples.to_csv(index=False).encode('utf-8-sig')); f.writestr('相談.txt',report); f.writestr('日足.csv',a.to_csv().encode('utf-8-sig'))
         for k,b in results.items(): f.writestr(k+'.csv',b.to_csv().encode('utf-8-sig'))
         f.writestr('合成注文履歴.csv',ed.to_csv(index=False).encode('utf-8-sig')); f.writestr('合成注文比較.csv',es.to_csv(index=False).encode('utf-8-sig'))
-    st.download_button('全結果ZIP保存',buf.getvalue(),file_name='algo_lab_results_v1.2.0.zip',mime='application/zip',use_container_width=True)
+    st.download_button('全結果ZIP保存',buf.getvalue(),file_name='algo_lab_results_v1.3.0.zip',mime='application/zip',use_container_width=True)
+
+with tx:
+    show_exit(a,label,diagnostic,fetch,asof)
